@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#145b43">
+<title>LeafScan AI | Leaf Color Analyzer</title>
+<style>
+:root{--green:#176b4b;--green2:#239568;--mint:#eaf6ef;--ink:#17352b;--muted:#64756d;--line:#dce9e0;--bg:#f4f8f5;--white:#fff;--yellow:#f4c542;--brown:#9b6338;--shadow:0 12px 34px rgba(24,75,52,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{background:linear-gradient(115deg,#104b38,#197b55);color:#fff;padding:22px clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px}.brand-icon{width:46px;height:46px;border-radius:15px;background:#ffffff20;display:grid;place-items:center;font-size:25px}.brand h1{font-size:clamp(20px,3vw,27px);margin:0;letter-spacing:-.6px}.brand p{margin:2px 0 0;color:#d4eee0;font-size:13px}
+.badge{font-size:12px;border:1px solid #ffffff55;border-radius:999px;padding:7px 12px;color:#e6f7ed;white-space:nowrap}
+main{width:min(1180px,calc(100% - 32px));margin:28px auto 55px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}.intro h2{font-size:clamp(23px,3vw,31px);margin:0 0 5px;letter-spacing:-.8px}.intro p{margin:0;color:var(--muted);max-width:720px}.notice{background:#fff8e5;border:1px solid #f2df9e;color:#735719;border-radius:12px;padding:11px 14px;font-size:13px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:20px;align-items:start}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,23px);box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.card h3{font-size:17px;margin:0;letter-spacing:-.2px}.step{font-size:11px;font-weight:700;color:var(--green);background:var(--mint);padding:5px 9px;border-radius:99px}
+.upload{border:2px dashed #b8d7c4;background:#f8fcf9;border-radius:15px;padding:23px 14px;text-align:center;transition:.2s}.upload.drag{background:#eaf7ef;border-color:var(--green2)}.upload .icon{font-size:34px}.upload strong{display:block;margin:5px 0}.upload p{margin:0 0 13px;color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;font-size:13px;transition:.15s}.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:#10553b}.btn-soft{background:var(--mint);color:var(--green)}.btn-outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn-danger{background:#fff0ed;color:#a33e2e}.btn:disabled{opacity:.45;cursor:not-allowed}
+.file-name{font-size:12px;color:var(--muted);margin-top:9px;overflow-wrap:anywhere}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.preview-box{min-width:0}.preview-label{font-size:12px;font-weight:700;color:#50645a;margin-bottom:7px}.canvas-wrap{width:100%;aspect-ratio:4/3;background:#f0f3f0;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;position:relative}.canvas-wrap canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:none}.empty{font-size:12px;color:#93a39a;text-align:center;padding:10px}
+.crop-help{font-size:12px;color:var(--muted);margin:10px 0 0}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.field label{display:block;font-size:11px;font-weight:700;color:#62736b;margin-bottom:5px}.field input,.field select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #2395681a}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.settings{margin-top:20px;border-top:1px solid var(--line);padding-top:17px}.settings summary{font-weight:700;font-size:13px;cursor:pointer;color:var(--green)}.slider-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}.slider label{display:flex;justify-content:space-between;font-size:12px;color:#586b61;margin-bottom:5px}.slider input{width:100%;accent-color:var(--green)}
+.results-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.status{font-size:11px;font-weight:700;color:#8a6a13;background:#fff6d9;padding:6px 9px;border-radius:99px}.status.good{background:#e6f6ec;color:#176b4b}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{border:1px solid var(--line);border-radius:13px;padding:13px}.metric-top{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.metric strong{display:block;font-size:25px;letter-spacing:-.7px;margin-top:4px}.metric small{font-size:11px;color:#849189}
+.bar-area{margin-top:18px}.bar-area h4{font-size:13px;margin:0 0 12px}.bar-row{display:grid;grid-template-columns:58px 1fr 43px;gap:9px;align-items:center;margin:10px 0;font-size:12px}.track{height:10px;background:#edf2ee;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;border-radius:99px;transition:width .35s}
+.math-note{margin-top:17px;background:#f5faf6;border:1px solid var(--line);padding:12px;border-radius:11px;font-size:12px;color:#52645b}.math-note strong{color:var(--green)}
+.history{margin-top:20px}.history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.history-head h3{margin:0;font-size:17px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#607269;background:#f6faf7;font-size:11px}td{color:#31473c}.empty-row{text-align:center;color:#849189;padding:22px}
+.footer{text-align:center;color:#829188;font-size:11px;margin-top:25px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.badge{display:none}}
+@media(max-width:520px){main{width:min(100% - 20px,1180px);margin-top:18px}.topbar{padding:16px}.brand-icon{width:40px;height:40px}.preview-grid{grid-template-columns:1fr}.canvas-wrap{aspect-ratio:16/10}.fields{grid-template-columns:1fr 1fr}.fields .field:first-child{grid-column:span 2}.slider-grid{grid-template-columns:1fr}.actions .btn{flex:1}.metrics{gap:8px}.metric{padding:11px}.metric strong{font-size:22px}}
+/* Responsive fixes only; original theme and desktop layout are retained. */
+.canvas-wrap canvas,.canvas-wrap .empty{grid-area:1/1;min-width:0;min-height:0}
+.canvas-wrap canvas{max-width:100%;max-height:100%}.canvas-wrap .empty{pointer-events:none}
+.brand>div:last-child,.metric,.field,.slider{min-width:0}.brand-icon,.dot{flex-shrink:0}
+.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.history-head,.results-top,.card-head{flex-wrap:wrap}.table-wrap{max-width:100%;-webkit-overflow-scrolling:touch}
+#fileInput{max-width:100%;width:100%;margin-top:12px}.upload label{display:inline-block;cursor:pointer}
+#healthNote p,#qualityNote p{margin:5px 0 0}#qualityNote ul{padding-left:19px;margin:6px 0 0}#qualityNote li+li{margin-top:5px}
+#healthNote[hidden],#qualityNote[hidden]{display:none}
+@media(max-width:520px){main{width:calc(100% - 20px)}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.field input,.field select{font-size:16px}.btn{min-height:44px}.history-head .actions{width:100%}.history-head .actions .btn{flex:1}.bar-row{grid-template-columns:53px minmax(0,1fr) 46px;gap:6px}.metric small{overflow-wrap:anywhere}.brand h1{overflow-wrap:anywhere}}
+@media(max-width:350px){.fields{grid-template-columns:1fr}.fields .field:first-child{grid-column:auto}.metric strong{font-size:19px}.metric{padding:8px}.metric-top{font-size:11px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">🌿</div><div><h1>LeafScan AI</h1><p>Smart Leaf Color Analyzer</p></div></div>
+  <div class="badge">GRADE 9 · SCIENCE + MATH + ICT</div>
+</header>
+<main>
+  <section class="intro"><div><h2>Analyze a leaf's visible colors</h2><p>Upload a leaf photo to estimate its green, yellow, brown and other pixel areas. Save measurements and compare plants from different light groups.</p></div></section>
+  <div class="notice"><strong>Important:</strong> This tool measures visible colors and screens for possible signs of plant stress or disease. It cannot confirm a specific disease. Lighting, shadows, camera settings and background can affect the results.</div>
+  <div class="grid">
+    <section class="card">
+      <div class="card-head"><h3>Image & experiment details</h3><span class="step">STEP 1</span></div>
+      <div class="upload" id="dropZone">
+        <div class="icon">📷</div><strong>Choose a leaf photograph</strong><p>For best results, use one leaf on matte white paper with even lighting.</p>
+        <label class="btn btn-primary" for="fileInput" id="chooseBtn">Choose image</label>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" aria-label="Choose a leaf image">
+        <div class="file-name" id="fileName">No image selected · JPG, PNG or WebP</div>
+        <div class="file-name" id="uploadError" role="alert" aria-live="polite"></div>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-box"><div class="preview-label">Original image · drag to crop</div><div class="canvas-wrap"><canvas id="sourceCanvas" width="640" height="480"></canvas><div class="empty" id="sourceEmpty">Your photo will appear here</div></div></div>
+        <div class="preview-box"><div class="preview-label">Color segmentation overlay</div><div class="canvas-wrap"><canvas id="resultCanvas" width="640" height="480"></canvas><div class="empty" id="resultEmpty">Analyze an image to see the overlay</div></div></div>
+      </div>
+      <p class="crop-help">Optional crop: drag over the original photo to select the area to analyze. Select “Clear crop” to use the whole image.</p>
+      <div class="actions"><button class="btn btn-soft" id="clearCropBtn" type="button" disabled>Clear crop</button><button class="btn btn-outline" id="analyzeBtn" type="button" disabled>Analyze image</button></div>
+      <div class="fields">
+        <div class="field"><label for="plantId">Plant ID</label><input id="plantId" placeholder="e.g. A1" maxlength="20"></div>
+        <div class="field"><label for="group">Light group</label><select id="group"><option value="Bright">Bright</option><option value="Lower">Lower</option></select></div>
+        <div class="field"><label for="date">Date</label><input id="date" type="date"></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" id="saveBtn" type="button" disabled>Save result</button><button class="btn btn-outline" id="resetBtn" type="button">Reset image</button></div>
+      <details class="settings">
+        <summary>Color detection settings (advanced)</summary>
+        <p class="crop-help">Adjust these thresholds if the overlay does not match the leaf. Keep the same settings for all photos in your experiment.</p>
+        <div class="slider-grid">
+          <div class="slider"><label>Minimum saturation <b id="satVal">25</b></label><input id="sat" type="range" min="0" max="100" value="25"></div>
+          <div class="slider"><label>Minimum brightness <b id="brightVal">18</b></label><input id="bright" type="range" min="0" max="100" value="18"></div>
+          <div class="slider"><label>Green hue range <b id="greenVal">65–170°</b></label><input id="greenMin" type="range" min="35" max="120" value="65"><input id="greenMax" type="range" min="100" max="190" value="170"></div>
+          <div class="slider"><label>Yellow hue range <b id="yellowVal">20–64°</b></label><input id="yellowMin" type="range" min="0" max="45" value="20"><input id="yellowMax" type="range" min="45" max="90" value="64"></div>
+          <div class="slider"><label>Brown maximum brightness <b id="brownVal">58</b></label><input id="brown" type="range" min="20" max="90" value="58"></div>
+        </div>
+        <div class="actions"><button class="btn btn-soft" id="applySettings" type="button">Apply & re-analyze</button><button class="btn btn-outline" id="defaults" type="button">Restore defaults</button></div>
+      </details>
+    </section>
+    <section class="card">
+      <div class="results-top"><h3>Analysis results</h3><span class="status" id="status">Waiting for image</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-top"><i class="dot" style="background:#36a853"></i>Green area</div><strong id="greenPct">—</strong><small id="greenCount">0 pixels</small></div>
+        <div class="metric"><div class="metric-top"><i class="dot" style="background:#f2c744"></i>Yellow area</div><strong id="yellowPct">—</strong><small id="yellowCount">0 pixels</small></div>
+        <div class="metric"><div class="metric-top"><i class="dot" style="background:#9b6338"></i>Brown area</div><strong id="brownPct">—</strong><small id="brownCount">0 pixels</small></div>
+        <div class="metric"><div class="metric-top"><i class="dot" style="background:#9aa7a0"></i>Other area</div><strong id="otherPct">—</strong><small id="otherCount">0 pixels</small></div>
+      </div>
+      <div class="bar-area"><h4>Color area comparison</h4>
+        <div class="bar-row"><span>Green</span><div class="track"><div class="fill" id="greenBar" style="background:#36a853"></div></div><b id="greenBarText">—</b></div>
+        <div class="bar-row"><span>Yellow</span><div class="track"><div class="fill" id="yellowBar" style="background:#f2c744"></div></div><b id="yellowBarText">—</b></div>
+        <div class="bar-row"><span>Brown</span><div class="track"><div class="fill" id="brownBar" style="background:#9b6338"></div></div><b id="brownBarText">—</b></div>
+        <div class="bar-row"><span>Other</span><div class="track"><div class="fill" id="otherBar" style="background:#9aa7a0"></div></div><b id="otherBarText">—</b></div>
+      </div>
+      <div class="math-note"><strong>Math formula</strong><br>Color area (%) = (pixels in that color ÷ total detected leaf pixels) × 100.<br><span id="totalText">Total detected leaf pixels: —</span><br>Percentages include “Other” and should add up to about 100%.</div>
+      <div class="math-note" id="healthNote" hidden aria-live="polite"><strong>Plant health &amp; disease screening</strong><p id="healthSummary"></p><p id="healthCauses"></p><p id="healthAdvice"></p><p>Visual screening only: color thresholds are educational, not a validated disease diagnosis. Naturally colored leaves, age and plant species can affect the interpretation.</p></div>
+      <div class="math-note" id="qualityNote" hidden aria-live="polite"><strong>Photo quality &amp; analysis reliability</strong><p id="qualitySummary"></p><ul id="qualityChecks"></ul><p>Camera exposure and white balance cannot be verified reliably from pixels alone. Use the same camera, settings, neutral background and even lighting for every experiment photo.</p></div>
+      <div class="history">
+        <div class="history-head"><h3>Saved measurements</h3><div class="actions" style="margin:0"><button class="btn btn-soft" id="csvBtn" type="button">Export CSV</button><button class="btn btn-danger" id="deleteAllBtn" type="button">Clear history</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Plant ID</th><th>Group</th><th>Green %</th><th>Yellow %</th><th>Brown %</th><th>Other %</th></tr></thead><tbody id="historyBody"><tr><td colspan="7" class="empty-row">No saved results yet.</td></tr></tbody></table></div>
+      </div>
+    </section>
+  </div>
+  <div class="footer">LeafScan AI · Runs in your browser · Images are not uploaded to a server</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const source = $('sourceCanvas'), result = $('resultCanvas');
+  const sctx = source.getContext('2d', {willReadFrequently:true});
+  const rctx = result.getContext('2d');
+  let image = null, crop = null, dragging = false, dragStart = null, latest = null, currentName = '', loadVersion=0;
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem('leafscan_records') || '[]'); if (!Array.isArray(records)) records=[]; } catch(e) { records=[]; }
+  $('date').value = new Date().toISOString().slice(0,10);
+
+  function showEmpty(canvas, id, text) {
+    const el=$(id); el.textContent=text; el.style.display='block';
+  }
+  function hideEmpty(id){$(id).style.display='none';}
+  function drawSource() {
+    if (!image) return;
+    const maxW=1100, maxH=850, scale=Math.min(1,maxW/image.naturalWidth,maxH/image.naturalHeight);
+    source.width=Math.max(1,Math.round(image.naturalWidth*scale)); source.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    sctx.clearRect(0,0,source.width,source.height); sctx.drawImage(image,0,0,source.width,source.height);
+    if(crop) drawCrop();
+  }
+  function drawCrop() {
+    if(!crop)return;
+    sctx.save();sctx.fillStyle='rgba(13,45,31,.42)';
+    sctx.fillRect(0,0,source.width,source.height);
+    sctx.clearRect(crop.x,crop.y,crop.w,crop.h);
+    if(crop.w>0&&crop.h>0){sctx.save();sctx.beginPath();sctx.rect(crop.x,crop.y,crop.w,crop.h);sctx.clip();sctx.drawImage(image,0,0,source.width,source.height);sctx.restore();}
+    sctx.strokeStyle='#ffffff';sctx.lineWidth=Math.max(2,source.width/400);sctx.setLineDash([7,4]);sctx.strokeRect(crop.x,crop.y,crop.w,crop.h);sctx.restore();
+  }
+  function pointerPos(e){
+    const r=source.getBoundingClientRect();
+    const scale=Math.min(r.width/source.width,r.height/source.height);
+    const ox=(r.width-source.width*scale)/2,oy=(r.height-source.height*scale)/2;
+    return {x:Math.max(0,Math.min(source.width,(e.clientX-r.left-ox)/scale)),y:Math.max(0,Math.min(source.height,(e.clientY-r.top-oy)/scale))};
+  }
+  source.addEventListener('pointerdown',e=>{if(!image)return;dragging=true;dragStart=pointerPos(e);crop={x:dragStart.x,y:dragStart.y,w:0,h:0};source.setPointerCapture(e.pointerId);resetResults();$('status').textContent='Ready to analyze';});
+  source.addEventListener('pointermove',e=>{if(!dragging)return;const p=pointerPos(e);crop={x:Math.min(dragStart.x,p.x),y:Math.min(dragStart.y,p.y),w:Math.abs(p.x-dragStart.x),h:Math.abs(p.y-dragStart.y)};drawSource();});
+  source.addEventListener('pointerup',()=>{if(!dragging)return;dragging=false;if(!crop||crop.w<12||crop.h<12)crop=null;drawSource();$('clearCropBtn').disabled=!crop;});
+  source.addEventListener('pointercancel',()=>{dragging=false;crop=null;drawSource();$('clearCropBtn').disabled=true;});
+  function resetResults(){
+    $('healthNote').hidden=true;$('qualityNote').hidden=true;
+    latest=null;rctx.clearRect(0,0,result.width,result.height);
+    showEmpty(result,'resultEmpty','Analyze an image to see the overlay');
+    ['green','yellow','brown','other'].forEach(k=>{$(k+'Pct').textContent='—';$(k+'Count').textContent='0 pixels';$(k+'Bar').style.width='0%';$(k+'BarText').textContent='—';});
+    $('totalText').textContent='Total detected leaf pixels: —';$('status').textContent='Waiting for image';$('status').className='status';$('saveBtn').disabled=true;
+  }
+  function loadFile(file){
+    const errorBox=$('uploadError');
+    errorBox.textContent='';
+    if(!file){return;}
+    const version=++loadVersion;
+    const allowedTypes=['image/jpeg','image/png','image/webp','image/gif'];
+    const extension=(file.name.split('.').pop()||'').toLowerCase();
+    const allowedExtensions=['jpg','jpeg','png','webp','gif'];
+    if(!(allowedTypes.includes(file.type)||allowedExtensions.includes(extension))){
+      errorBox.textContent='Unsupported image format. Please use a JPG, PNG or WebP image. iPhone HEIC photos may need to be converted to JPG first.';
+      $('fileInput').value='';
+      return;
+    }
+    if(file.size>20*1024*1024){
+      errorBox.textContent='This image is larger than 20 MB. Please choose a smaller image.';
+      $('fileInput').value='';
+      return;
+    }
+    const reader=new FileReader();
+    $('analyzeBtn').disabled=true;$('saveBtn').disabled=true;
+    reader.onerror=()=>{if(version!==loadVersion)return;errorBox.textContent='The image could not be read. Please try another file.';$('analyzeBtn').disabled=!image;$('saveBtn').disabled=!latest;};
+    reader.onload=()=>{
+      if(version!==loadVersion)return;
+      const img=new Image();
+      img.onload=()=>{
+        if(version!==loadVersion)return;
+        try{
+          image=img;crop=null;currentName=file.name;drawSource();hideEmpty('sourceEmpty');
+          rctx.clearRect(0,0,result.width,result.height);
+          showEmpty(result,'resultEmpty','Analyze an image to see the overlay');
+          $('fileName').textContent=file.name+' · '+Math.round(file.size/1024)+' KB';
+          $('clearCropBtn').disabled=true;$('analyzeBtn').disabled=false;
+          resetResults();$('status').textContent='Ready to analyze';
+        }catch(err){
+          image=null;
+          errorBox.textContent='The image opened, but could not be prepared. Try a smaller JPG or PNG image.';
+          $('analyzeBtn').disabled=true;
+        }
+      };
+      img.onerror=()=>{
+        if(version!==loadVersion)return;
+        errorBox.textContent='Your browser could not decode this image. Please use JPG, PNG or WebP. iPhone HEIC photos may need to be converted to JPG first.';
+        $('analyzeBtn').disabled=!image;$('saveBtn').disabled=!latest;
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  $('fileInput').addEventListener('change',e=>{
+    loadFile(e.target.files && e.target.files[0]);
+  });
+  const dz=$('dropZone');
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+  dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+  $('clearCropBtn').onclick=()=>{crop=null;drawSource();$('clearCropBtn').disabled=true;resetResults();$('status').textContent='Ready to analyze';};
+  function hsv(r,g,b){
+    r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+    let h=0;if(d!==0){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);}
+    if(h<0)h+=360;return {h,s:max===0?0:d/max*100,v:max*100};
+  }
+  // Heuristic image-quality checks: not a calibrated camera or disease model.
+  function photoQuality(q,total,cw,ch){
+    const checks=[], warnings=[];const n=Math.max(1,q.opaque), leaf=Math.max(1,total);
+    const add=(label,message,flag)=>{checks.push(label+': '+message);if(flag)warnings.push(label);};
+    const avg=q.leafV/leaf, dark=q.leafDark/leaf, clipped=q.leafClipped/leaf;
+    add('Lighting',total===0?'No leaf-colored area to assess.':avg<35||dark>.20?'Dark areas detected; use brighter diffuse light.':clipped>.15?'Many very bright leaf-colored pixels; avoid glare or direct flash.':'No strong brightness warning in detected colors.',total===0||avg<35||dark>.20||clipped>.15);
+    const spread=Math.sqrt(Math.max(0,q.leafV2/leaf-avg*avg));
+    add('Shadows',total===0?'Cannot assess.':spread>24&&dark>.05?'Large brightness variation; shadows or natural markings may be present.':'No strong shadow warning; mild shadows may still be present.',total===0||(spread>24&&dark>.05));
+    const white=q.neutralLight/n,edge=q.edgeLeaf/Math.max(1,q.edgeN), coverage=total/n;
+    add('Background',coverage<.05?'Very little leaf-colored area; crop closer.':edge>.35?'Colored pixels reach the image borders. Crop carefully or use white paper.':white<.05&&!crop?'Little light neutral background detected; check for background contamination.':'No obvious background warning; visually verify the overlay.',coverage<.05||edge>.35||(white<.05&&!crop));
+    const tinted=q.paleTint/Math.max(1,q.paleTint+q.neutralLight);
+    add('Camera settings / color cast',q.paleTint+q.neutralLight<.05*n?'No usable pale reference; white balance cannot be checked.':tinted>.30?'Pale areas may have a color cast. Check white balance and background.':'No strong color cast detected in pale areas; camera settings are unverified.',q.paleTint+q.neutralLight<.05*n||tinted>.30);
+    const small=Math.min(image.naturalWidth,image.naturalHeight)<200||Math.min(cw,ch)<100;
+    add('Image detail',small?'Low image or crop resolution; small spots may be missed.':'Image size is adequate for broad color measurements; focus is not verified.',small);
+    if(q.opaque===0){warnings.push('Image content');checks.push('Image content: no opaque pixels.');}
+    return {label:total===0?'Unable to assess':warnings.length?'Use caution — '+warnings.length+' quality warning(s)':'No major quality warnings detected',checks,warnings};
+  }
+  function healthScreen(p,quality,total){
+    if(!total)return {summary:'No reliable plant health observation.',causes:'No leaf-colored pixels detected.',advice:'Retake the photo on white paper.'};
+    const y=p.yellow,b=p.brown,g=p.green,other=p.other;
+    let summary,causes,advice;
+    if(g>=85&&y+b<15&&other<15){summary='Mostly green appearance — '+g.toFixed(1)+'% green.';causes='Little yellow or brown discoloration was measured. This does not rule out disease.';advice='Compare with a healthy leaf of the same species and monitor changes.';}
+    else if(y>=10||b>=5){summary='Possible visible stress — '+(y+b).toFixed(1)+'% yellow and brown area.';const signs=[];if(y>=10)signs.push('Yellowing (possible chlorosis): nutrient imbalance, watering, light, natural aging or disease.');if(b>=5)signs.push('Brown discoloration (possible tissue damage): drying, sunburn, physical injury or disease-related spots.');causes=signs.join(' ');advice='Inspect both sides for spots, lesions or pests; check watering, light and nutrients. A plant specialist can confirm the cause.';}
+    else{summary='Mixed leaf colors — cause uncertain.';causes='Other colors or natural variation may be present. Color alone cannot identify a disease.';advice='Compare with a healthy leaf of the same species and check the segmentation.';}
+    if(quality.warnings.length)advice='Photo quality may affect this result. Retake under consistent conditions before interpreting. '+advice;
+    return {summary,causes,advice};
+  }
+  function renderScreen(health,quality){
+    $('healthSummary').textContent=health.summary;$('healthCauses').textContent=health.causes;$('healthAdvice').textContent=health.advice;
+    $('qualitySummary').textContent=quality.label;const list=$('qualityChecks');list.textContent='';quality.checks.forEach(message=>{const li=document.createElement('li');li.textContent=message;list.appendChild(li);});
+    $('healthNote').hidden=false;$('qualityNote').hidden=false;
+  }
+  function analyze(){
+    if(!image)return;
+    // Work from a clean source canvas so the crop-selection tint is never analyzed.
+    const w=source.width,h=source.height, temp=document.createElement('canvas');temp.width=w;temp.height=h;
+    const tctx=temp.getContext('2d',{willReadFrequently:true});tctx.drawImage(image,0,0,w,h);
+    let x=0,y=0,cw=w,ch=h;if(crop&&crop.w>10&&crop.h>10){x=Math.max(0,Math.floor(crop.x));y=Math.max(0,Math.floor(crop.y));cw=Math.min(w-x,Math.ceil(crop.w));ch=Math.min(h-y,Math.ceil(crop.h));}
+    if(cw<1||ch<1){alert('The selected crop is too small.');return;}
+    const data=tctx.getImageData(x,y,cw,ch), px=data.data, overlay=rctx.createImageData(cw,ch);
+    const counts={green:0,yellow:0,brown:0,other:0};let total=0;
+    const q={opaque:0,neutralLight:0,paleTint:0,edgeN:0,edgeLeaf:0,leafV:0,leafV2:0,leafDark:0,leafClipped:0};
+    const satMin=+$('sat').value, brightMin=+$('bright').value, gmin=+$('greenMin').value,gmax=+$('greenMax').value,ymin=+$('yellowMin').value,ymax=+$('yellowMax').value,bmax=+$('brown').value;
+    for(let i=0;i<px.length;i+=4){
+      if(px[i+3]<128)continue;
+      const r=px[i],g=px[i+1],b=px[i+2],colorHSV=hsv(r,g,b),v=colorHSV.v,s=colorHSV.s,hue=colorHSV.h;
+      const col=(i/4)%cw,row=Math.floor(i/4/cw),edge=col<Math.max(1,cw*.03)||col>=cw-Math.max(1,cw*.03)||row<Math.max(1,ch*.03)||row>=ch-Math.max(1,ch*.03);
+      q.opaque++;if(edge)q.edgeN++;if(v>=65&&s<=12)q.neutralLight++;else if(v>=65&&s<=25)q.paleTint++;
+      // Reject likely white/very pale background and very dark pixels.
+      const isLeafCandidate=s>=satMin && v>=brightMin;
+      if(!isLeafCandidate){overlay.data[i+3]=0;continue;}
+      total++;if(edge)q.edgeLeaf++;q.leafV+=v;q.leafV2+=v*v;if(v<30)q.leafDark++;if(v>96)q.leafClipped++;let key='other',color=[154,167,160];
+      if(hue>=gmin&&hue<=gmax){key='green';color=[54,168,83];}
+      else if(hue>=ymin&&hue<=ymax&&v>bmax){key='yellow';color=[242,199,68];}
+      else if((hue>=8&&hue<ymin)&&v<=bmax){key='brown';color=[155,99,56];}
+      else if(hue>ymax&&hue<=48&&v<=bmax){key='brown';color=[155,99,56];}
+      else if(hue>=ymin&&hue<=ymax&&v<=bmax){key='brown';color=[155,99,56];}
+      counts[key]++;
+      overlay.data[i]=color[0];overlay.data[i+1]=color[1];overlay.data[i+2]=color[2];overlay.data[i+3]=155;
+    }
+    if(total===0){resetResults();const quality=photoQuality(q,total,cw,ch);renderScreen(healthScreen({},quality,total),quality);$('status').textContent='No leaf pixels detected';$('status').className='status';alert('No leaf-colored pixels were detected. Try a closer leaf photo, improve lighting, or adjust the color detection settings.');return;}
+    // Render original crop plus translucent segmentation overlay.
+    result.width=cw;result.height=ch;rctx.clearRect(0,0,cw,ch);rctx.drawImage(temp,x,y,cw,ch,0,0,cw,ch);const layer=document.createElement('canvas');layer.width=cw;layer.height=ch;layer.getContext('2d').putImageData(overlay,0,0);rctx.drawImage(layer,0,0);
+    hideEmpty('resultEmpty');
+    latest={counts,total,percentages:{}};
+    ['green','yellow','brown','other'].forEach(k=>{
+      const pct=counts[k]/total*100;latest.percentages[k]=pct;
+      $(k+'Pct').textContent=pct.toFixed(1)+'%';$(k+'Count').textContent=counts[k].toLocaleString()+' pixels';
+      $(k+'Bar').style.width=pct+'%';$(k+'BarText').textContent=pct.toFixed(1)+'%';
+    });
+    latest.quality=photoQuality(q,total,cw,ch);latest.health=healthScreen(latest.percentages,latest.quality,total);renderScreen(latest.health,latest.quality);
+    $('totalText').textContent='Total detected leaf pixels: '+total.toLocaleString();
+    $('status').textContent='Analysis complete';$('status').className='status good';$('saveBtn').disabled=false;
+  }
+  $('analyzeBtn').onclick=analyze;$('applySettings').onclick=()=>{if(image)analyze();};
+  function updateLabels(){
+    $('satVal').textContent=$('sat').value;$('brightVal').textContent=$('bright').value;
+    $('greenVal').textContent=$('greenMin').value+'–'+$('greenMax').value+'°';
+    $('yellowVal').textContent=$('yellowMin').value+'–'+$('yellowMax').value+'°';$('brownVal').textContent=$('brown').value;
+  }
+  ['sat','bright','greenMin','greenMax','yellowMin','yellowMax','brown'].forEach(id=>$(id).addEventListener('input',()=>{updateLabels();if(latest){resetResults();$('status').textContent='Settings changed — re-analyze';}}));updateLabels();
+  $('defaults').onclick=()=>{[['sat',25],['bright',18],['greenMin',65],['greenMax',170],['yellowMin',20],['yellowMax',64],['brown',58]].forEach(([id,v])=>$(id).value=v);updateLabels();if(image)analyze();};
+  function renderHistory(){
+    const body=$('historyBody');body.innerHTML='';
+    if(!records.length){body.innerHTML='<tr><td colspan="7" class="empty-row">No saved results yet.</td></tr>';return;}
+    records.slice().reverse().forEach(r=>{
+      const tr=document.createElement('tr');
+      [r.date,r.plantId,r.group,...['green','yellow','brown','other'].map(k=>Number(r.percentages[k]).toFixed(1)+'%')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+      body.appendChild(tr);
+    });
+  }
+  $('saveBtn').onclick=()=>{
+    if(!latest)return;
+    const record={date:$('date').value||new Date().toISOString().slice(0,10),plantId:$('plantId').value.trim()||'—',group:$('group').value,file:currentName,counts:latest.counts,percentages:latest.percentages,total:latest.total,health:latest.health,quality:latest.quality};
+    records.push(record);
+    try{localStorage.setItem('leafscan_records',JSON.stringify(records));}catch(e){alert('Browser storage is full. Export your CSV and clear some history.');}
+    renderHistory();
+  };
+  $('csvBtn').onclick=()=>{
+    if(!records.length){alert('There are no saved measurements to export yet.');return;}
+    const headers=['Date','Plant ID','Light group','Photo file','Green %','Yellow %','Brown %','Other %','Total leaf pixels','Green pixels','Yellow pixels','Brown pixels','Other pixels','Plant health observation','Possible causes','Recommended next step','Photo quality','Quality checks'];
+    const rows=records.map(r=>[r.date,r.plantId,r.group,r.file,...['green','yellow','brown','other'].map(k=>Number(r.percentages[k]).toFixed(2)),r.total,...['green','yellow','brown','other'].map(k=>r.counts[k]),r.health?.summary||'',r.health?.causes||'',r.health?.advice||'',r.quality?.label||'',r.quality?.checks?.join(' | ')||'']);
+    const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='leafscan-results.csv';a.click();URL.revokeObjectURL(url);
+  };
+  $('deleteAllBtn').onclick=()=>{if(!records.length)return;if(confirm('Delete all saved measurements from this browser?')){records=[];localStorage.removeItem('leafscan_records');renderHistory();}};
+  $('resetBtn').onclick=()=>{loadVersion++;image=null;crop=null;latest=null;currentName='';$('fileInput').value='';$('uploadError').textContent='';$('fileName').textContent='No image selected · JPG, PNG or WebP';sctx.clearRect(0,0,source.width,source.height);rctx.clearRect(0,0,result.width,result.height);showEmpty(source,'sourceEmpty','Your photo will appear here');showEmpty(result,'resultEmpty','Analyze an image to see the overlay');$('analyzeBtn').disabled=true;$('clearCropBtn').disabled=true;resetResults();};
+  renderHistory();
+})();
+</script>
+</body>
+</html>
